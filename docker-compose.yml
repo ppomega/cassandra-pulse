@@ -1,0 +1,35 @@
+services:
+  cassandra:
+    image: cassandra:5.0
+    container_name: cass
+    environment:
+      MAX_HEAP_SIZE: 1G
+      HEAP_NEWSIZE: 200M
+    ports:
+      - "9042:9042"          # exposed so the notification manager can connect
+    volumes:
+      - cass-data:/var/lib/cassandra
+    healthcheck:
+      test: ["CMD", "cqlsh", "-e", "DESCRIBE KEYSPACES"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+
+  iot-simulator:
+    build: .
+    container_name: iot-simulator
+    ports:
+      - "8081:8081"
+    environment:
+      CASSANDRA_HOST: cassandra
+      SIM_AUTOSTART: "true"
+      SIM_SENSORS: "3"
+      SIM_RATE: "3"
+      SIM_READ_PCT: "0"     # 0..100: share of simulated operations that are reads
+    depends_on:
+      cassandra:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  cass-data:

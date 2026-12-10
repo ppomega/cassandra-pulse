@@ -1,0 +1,19 @@
+server:
+  port: 8081
+
+spring:
+  cassandra:
+    contact-points: ${CASSANDRA_HOST:localhost}:${CASSANDRA_PORT:9042}
+    local-datacenter: ${CASSANDRA_DC:datacenter1}
+    request:
+      timeout: 5s
+
+simulator:
+  autostart: ${SIM_AUTOSTART:true}   # start writing as soon as the app boots
+  sensors: ${SIM_SENSORS:3}          # 1..10 sensors
+  rate: ${SIM_RATE:3}                # total operations per second across all sensors
+  read-percent: ${SIM_READ_PCT:0}    # 0..100: share of those operations that are reads
+
+stress:
+  max-writes: 5000000
+  max-threads: 500
